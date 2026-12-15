@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self Insurance มะเร็ง — ป่วยได้ตอนไหน</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#ffffff; --ink:#1a1a1a; --muted:#555;
+    --line:#ddd8cc; --good:#17663a; --goodbg:#e6f3ea; --bad:#a1261b; --badbg:#fbe9e7;
+    --accent:#1f4e8c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Sarabun","Noto Sans Thai","Thonburi",system-ui,sans-serif;
+    font-size:20px;line-height:1.7}
+  main{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px}
+  h2{font-size:26px;margin:48px 0 12px;border-bottom:2px solid var(--line);padding-bottom:6px}
+  p{margin:0 0 6px}
+  .muted{color:var(--muted)}
+  .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:20px}
+  .inputs label{display:block;font-size:17px;color:var(--muted)}
+  .inputs input{width:100%;font-size:22px;padding:8px 10px;border:1px solid #bbb;border-radius:8px;
+    font-family:inherit;font-variant-numeric:tabular-nums}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .card .k{font-size:18px;color:var(--muted)}
+  .card .v{font-size:40px;font-weight:700;line-height:1.25;margin:6px 0}
+  .card.good{background:var(--goodbg);border-color:#b7dcc3}
+  .card.bad{background:var(--badbg);border-color:#efc1bb}
+  .card.good .v{color:var(--good)} .card.bad .v{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;background:var(--card);font-variant-numeric:tabular-nums}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th{background:#f1eee6;font-size:17px;position:sticky;top:0}
+  th:first-child,td:first-child{text-align:left}
+  td.ok{color:var(--good);font-weight:700} td.no{color:var(--bad)}
+  tr.hit td{background:var(--goodbg)}
+  .wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  .tablebox{max-height:560px;overflow:auto}
+  ul{padding-left:24px} li{margin-bottom:10px}
+  .note{font-size:17px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Self Insurance มะเร็ง: ป่วยได้ตอนไหน</h1>
+  <p class="muted">ออมเองไว้รับความเสี่ยงเอง</p>
+  <p class="muted">คำถามคือ เงินที่ออมไว้จะพอจ่ายค่ารักษามะเร็งได้ตั้งแต่อายุเท่าไหร่</p>
+
+  <div class="inputs">
+    <div><label>อายุตอนนี้ (ปี)</label><input id="age0" type="number" value="30"></div>
+    <div><label>เงินออมต่อเดือน (บาท)</label><input id="pmt" type="number" value="4000"></div>
+    <div><label>ค่ารักษามะเร็ง ราคาวันนี้ (บาท)</label><input id="cost" type="number" value="1000000"></div>
+    <div><label>ผลตอบแทน (% ต่อปี ทบต้น)</label><input id="ret" type="number" step="0.5" value="7"></div>
+    <div><label>เงินเฟ้อค่ารักษา (% ต่อปี)</label><input id="infl" type="number" step="0.5" value="6"></div>
+    <div><label>หยุดออมตอนอายุ</label><input id="stop" type="number" value="100"></div>
+  </div>
+  <p class="note">แก้ตัวเลขในช่องด้านบนได้ ผลด้านล่างจะคำนวณใหม่ทันที</p>
+
+  <h2>คำตอบ : อายุที่ป่วยได้ (ปี)</h2>
+  <p class="muted">นับเป็นปีเต็ม ถ้าเงินพอตอน 59 ปี 11 เดือน จะนับว่าป่วยได้ตั้งแต่อายุ 60 ปี</p>
+  <div class="cards">
+    <div class="card" id="c1"><div class="k">ถ้าค่ารักษาไม่ขึ้นราคาเลย</div><div class="v" id="v1"></div><div id="d1"></div></div>
+    <div class="card" id="c2"><div class="k" id="k2"></div><div class="v" id="v2"></div><div id="d2"></div></div>
+  </div>
+
+  <h2>เทียบหลายกรณี</h2>
+  <p>อายุที่เงินออมเริ่มพอจ่ายค่ารักษา</p>
+  <div class="wrap"><table id="scen"></table></div>
+  <p class="note">ใช้เงินออมต่อเดือน ผลตอบแทน และค่ารักษาตามช่องด้านบน</p>
+
+  <h2>ตารางรายปี</h2>
+  <p class="muted">แถวสีเขียว = ปีแรกที่เงินออมพอจ่ายค่ารักษา (คิดเงินเฟ้อตามช่องด้านบน)</p>
+  <div class="wrap tablebox"><table id="yearly"></table></div>
+
+  <h2>ข้อควรรู้ก่อนเลือก Self Insurance</h2>
+  <ul>
+    <li>ช่วงก่อนถึงอายุในคำตอบคือช่วงที่ไม่มีอะไรคุ้มครอง<br>ถ้าป่วยตอนนั้น เงินออมยังไม่พอจ่าย ต้องหาส่วนที่ขาดจากที่อื่น</li>
+    <li>ผลตอบแทน <span id="retTxt">7</span>% ต่อปีเป็นค่าเฉลี่ย ไม่ใช่ตัวเลขที่ได้ทุกปีแน่นอน<br>ถ้าตลาดตกในปีที่ป่วย ต้องขายของตอนราคาต่ำ เงินอาจหายไป 20–30%</li>
+    <li>ตารางนี้นับว่าป่วยแค่ครั้งเดียว<br>ถ้ามะเร็งกลับมา หรือป่วยโรคอื่นซ้ำ เงินก้อนเดียวกันต้องใช้หลายรอบ</li>
+    <li>ค่ารักษา 1 ล้านบาทเป็นตัวเลขสมมติ<br>ยาใหม่บางตัวอาจแพงกว่านี้มาก ถ้าต้องรักษาที่โรงพยาบาลเอกชน</li>
+    <li>เงินเฟ้อค่ารักษา 6% เป็นตัวเลขหลักที่คุยกันไว้<br>ถ้าเงินเฟ้อค่ารักษาสูงกว่าผลตอบแทนที่ได้ เงินออมจะไล่ตามค่ารักษาไม่ทันเลย</li>
+    <li>สิทธิ์บัตรทอง ประกันสังคม หรือสวัสดิการที่ทำงาน ยังช่วยรับภาระพื้นฐานได้<br>Self Insurance ใช้สำหรับส่วนที่เกินสิทธิ์รัฐ</li>
+  </ul>
+  <p class="note">วิธีคิด: ฝากเงินทุกสิ้นเดือน ผลตอบแทนต่อปีแปลงเป็นรายเดือนแบบทบต้น ((1+ผลตอบแทน)^(1/12) − 1)<br>ค่ารักษา = ค่ารักษาวันนี้ × (1 + เงินเฟ้อ)^จำนวนปี<br>ตัวเลขทั้งหมดเป็นการคำนวณเพื่อวางแผน ไม่ใช่คำแนะนำการลงทุน</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('th-TH');
+const fmtM = n => n >= 1e6 ? (n/1e6).toLocaleString('th-TH',{maximumFractionDigits:2}) + ' ล้าน' : fmt(n);
+
+// round up to whole years: money is enough from this age onward
+function ageText(a){
+  return Math.ceil(a - 1e-9) + ' ปี';
+}
+
+// returns first month where balance >= cost, up to age 100
+function solve(p, infl, stopAge){
+  const r = Math.pow(1 + p.ret, 1/12) - 1;
+  let bal = 0;
+  const months = Math.round((100 - p.age0) * 12);
+  for (let m = 1; m <= months; m++){
+    const age = p.age0 + m/12;
+    bal = bal * (1 + r) + (age <= stopAge + 1e-9 ? p.pmt : 0);
+    const cost = p.cost * Math.pow(1 + infl, m/12);
+    if (bal >= cost) return {age, bal, cost, years: m/12};
+  }
+  return null;
+}
+
+function balanceAt(p, years){
+  const r = Math.pow(1 + p.ret, 1/12) - 1;
+  let bal = 0;
+  for (let m = 1; m <= Math.round(years*12); m++){
+    const age = p.age0 + m/12;
+    bal = bal * (1 + r) + (age <= p.stop + 1e-9 ? p.pmt : 0);
+  }
+  return bal;
+}
+
+function render(){
+  const p = {
+    age0: +$('age0').value, pmt: +$('pmt').value, cost: +$('cost').value,
+    ret: +$('ret').value/100, infl: +$('infl').value/100, stop: +$('stop').value
+  };
+
+  $('retTxt').textContent = (p.ret*100).toLocaleString('th-TH');
+  const a = solve(p, 0, p.stop);
+  $('v1').textContent = a ? 'อายุ ' + ageText(a.age) : 'ไม่ทันก่อนอายุ 100';
+  $('d1').innerHTML = a ? `ออมไป ${ageText(a.years)}<br>เงินออมตอนนั้น ${fmt(a.bal)} บาท` : '';
+  $('c1').className = 'card ' + (a ? 'good' : 'bad');
+
+  const b = solve(p, p.infl, p.stop);
+  $('k2').textContent = `ถ้าค่ารักษาขึ้นปีละ ${(p.infl*100).toLocaleString('th-TH')}%`;
+  $('v2').textContent = b ? 'อายุ ' + ageText(b.age) : 'ไม่ทันก่อนอายุ 100';
+  $('d2').innerHTML = b
+    ? `ออมไป ${ageText(b.years)}<br>ตอนนั้นค่ารักษาขึ้นเป็น ${fmtM(b.cost)} บาท`
+    : `เงินออมไล่ตามค่ารักษาไม่ทันตลอดชีวิต<br>ตอนอายุ 100 เงินออมพอจ่ายได้ราว ${Math.round(balanceAt(p,100-p.age0)/(p.cost*Math.pow(1+p.infl,100-p.age0))*100)}% ของค่ารักษา`;
+  $('c2').className = 'card ' + (b ? 'good' : 'bad');
+
+  // scenario table
+  const infls = [0, 0.03, 0.05, 0.06, 0.08];
+  let h = '<tr><th>เงินเฟ้อค่ารักษา</th><th>ออมไปเรื่อย ๆ</th><th>หยุดออมตอนเกษียณ (60)</th></tr>';
+  for (const i of infls){
+    const s1 = solve(p, i, 100), s2 = solve(p, i, 60);
+    const cell = s => s ? `<td class="ok">${ageText(s.age)}</td>` : '<td class="no">ไม่ทันก่อน 100</td>';
+    h += `<tr><td>${i*100}% ต่อปี</td>${cell(s1)}${cell(s2)}</tr>`;
+  }
+  $('scen').innerHTML = h;
+
+  // yearly table
+  const r = Math.pow(1 + p.ret, 1/12) - 1;
+  let bal = 0, hit = false;
+  let t = `<tr><th>อายุ</th><th>เงินออมสะสม</th><th>ค่ารักษา (ราคาคงที่)</th><th>ค่ารักษา (เงินเฟ้อ ${(p.infl*100).toLocaleString('th-TH')}%)</th><th>พอจ่ายได้</th></tr>`;
+  for (let y = 1; y <= 100 - p.age0; y++){
+    for (let m = 1; m <= 12; m++){
+      const age = p.age0 + (y-1) + m/12;
+      bal = bal * (1 + r) + (age <= p.stop + 1e-9 ? p.pmt : 0);
+    }
+    const c = p.cost * Math.pow(1 + p.infl, y);
+    const pct = bal / c * 100;
+    const isHit = !hit && bal >= c; if (isHit) hit = true;
+    t += `<tr class="${isHit?'hit':''}"><td>${p.age0 + y}</td><td>${fmt(bal)}</td><td>${fmt(p.cost)}</td><td>${fmt(c)}</td>`
+       + `<td class="${pct>=100?'ok':'no'}">${pct.toFixed(0)}%</td></tr>`;
+  }
+  $('yearly').innerHTML = t;
+}
+
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
