@@ -3,53 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#f2f3f7">
 <title>Self Insurance มะเร็ง — ป่วยได้ตอนไหน</title>
 <style>
-  @font-face{font-family:"Inter Web";src:url("fonts/inter-latin.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-  @font-face{font-family:"Noto Sans Thai Web";src:url("fonts/noto-sans-thai.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC}
+  @font-face{font-family:"Noto Sans Thai Web";src:url("fonts/noto-sans-thai-latin.woff2") format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:"Noto Sans Thai Web";src:url("fonts/noto-sans-thai-thai.woff2") format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC}
   :root{
-    color-scheme:light dark;
-    --bg:#f2f2f7; --card:#fff; --ink:#000; --muted:#62626a; --line:#d8d8dd; --fill:#e9e9ee;
-    --good:#1f7a36; --goodbg:#e3f5e8; --bad:#d70015; --accent:#0066d6;
+    color-scheme:only light;
+    --navy:#0e235e; --bg:#f2f3f7; --card:#fff; --ink:#0b1534; --muted:#5a6583; --line:#e3e6ee; --fill:#e6ebf7;
+    --good:#1f8a3b; --goodbg:#e3f4e7; --bad:#d21245; --accent:#2f478b; --box:#8290b8;
+    --shadow:0 1px 1px rgba(14,35,94,.04),0 8px 28px rgba(14,35,94,.08);
   }
-  @media (prefers-color-scheme:dark){:root{
-    --bg:#000; --card:#1c1c1e; --ink:#fff; --muted:#a1a1a8; --line:#38383a; --fill:#39393d;
-    --good:#30d158; --goodbg:#17361f; --bad:#ff6961; --accent:#4da3ff;
-  }}
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Inter Web","Noto Sans Thai Web","Noto Sans Thai",system-ui,sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans Thai Web","Noto Sans Thai",system-ui,sans-serif;
     font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(60vmax 50vmax at 0 0,rgba(207,218,246,.75),transparent 70%),radial-gradient(55vmax 45vmax at 100% 100%,rgba(255,233,176,.6),transparent 70%)}
   main{max-width:720px;margin:0 auto;
     padding:calc(28px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-  h1{font-size:32px;font-weight:700;line-height:1.35;margin:0 0 6px}
-  h2{font-size:22px;font-weight:700;line-height:1.4;margin:38px 0 4px}
+  h1{font-size:33px;font-weight:800;color:var(--navy);line-height:1.35;margin:0 0 6px}
+  h2{font-size:22px;font-weight:700;color:var(--navy);line-height:1.4;margin:38px 0 4px}
   p{margin:0 0 4px}
   .muted,.note{color:var(--muted);font-size:15px}
   .note{margin:10px 16px 0}
-  .inputs,.card,.wrap,ul{background:var(--card);border-radius:20px;overflow:hidden}
+  .inputs,.card,.wrap,ul{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
   .inputs{margin-top:22px}
-  .row{display:flex;align-items:center;gap:12px;padding:11px 16px;position:relative}
-  .row+.row::before,li+li::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+  .inputs{padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px 24px}
+  .row{display:flex;align-items:flex-end;gap:10px}
+  li+li::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
   .field{flex:1;min-width:0}
-  .field label{display:block;font-size:15px;color:var(--muted)}
-  .inputs input{width:100%;border:0;background:none;padding:0;margin:0;border-radius:6px;font:600 22px/1.5 inherit;
-    font-family:inherit;font-size:22px;font-weight:600;line-height:1.5;color:var(--accent);font-variant-numeric:tabular-nums}
-  .inputs input:focus{outline:2px solid var(--accent);outline-offset:2px}
-  .stepper{display:flex;flex:none;background:var(--fill);border-radius:22px}
-  .stepper button{width:50px;height:44px;border:0;background:none;color:var(--ink);font:400 25px/1 inherit;
-    font-family:inherit;font-size:25px;line-height:1;padding:0;border-radius:22px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  .stepper button:active{background:var(--line)}
-  .stepper button:focus-visible{outline:2px solid var(--accent)}
-  .stepper button+button{position:relative}
-  .stepper button+button::before{content:"";position:absolute;left:0;top:12px;bottom:12px;border-left:1px solid var(--muted);opacity:.4}
+  .field label{display:block;font-size:15px;font-weight:600;margin-bottom:5px}
+  .inputs input{display:block;width:100%;height:48px;margin:0;padding:0 14px;background:#fff;color:var(--ink);
+    border:1.5px solid var(--box);border-radius:12px;-webkit-appearance:none;appearance:none;
+    font-family:inherit;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+  .inputs input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,71,139,.3)}
+  .stepper{display:flex;flex:none;gap:6px;height:48px;align-items:center}
+  .stepper button{width:44px;height:44px;border:0;border-radius:50%;background:var(--fill);color:var(--accent);padding:0;
+    font-family:inherit;font-size:24px;font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .stepper button:active{background:#cdd7ef}
+  .stepper button:focus-visible{outline:3px solid rgba(47,71,139,.45);outline-offset:2px}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px;margin-top:14px}
   .card{padding:16px 18px}
   .card .k{font-size:15px;color:var(--muted)}
-  .card .v{font-size:38px;font-weight:700;line-height:1.35;margin:2px 0 4px}
+  .card .v{font-size:38px;font-weight:800;line-height:1.35;margin:2px 0 4px}
   .card.good .v{color:var(--good)} .card.bad .v{color:var(--bad);font-size:30px}
   .wrap{margin-top:12px;overflow-x:auto}
   .tablebox{max-height:520px;overflow:auto}
@@ -76,14 +75,14 @@
   <p class="muted">คำถามคือ เงินที่ออมไว้จะพอจ่ายค่ารักษามะเร็งได้ตั้งแต่อายุเท่าไหร่</p>
 
   <div class="inputs">
-    <div class="row"><div class="field"><label for="age0">อายุตอนนี้ (ปี)</label><input id="age0" type="text" inputmode="decimal" autocomplete="off" value="30"></div><div class="stepper" data-for="age0" data-step="1" data-max="100"><button type="button" aria-label="ลด อายุตอนนี้ (ปี)">−</button><button type="button" aria-label="เพิ่ม อายุตอนนี้ (ปี)">+</button></div></div>
-    <div class="row"><div class="field"><label for="pmt">เงินออมต่อเดือน (บาท)</label><input id="pmt" type="text" inputmode="decimal" autocomplete="off" value="4,000"></div><div class="stepper" data-for="pmt" data-step="500"><button type="button" aria-label="ลด เงินออมต่อเดือน (บาท)">−</button><button type="button" aria-label="เพิ่ม เงินออมต่อเดือน (บาท)">+</button></div></div>
-    <div class="row"><div class="field"><label for="cost">ค่ารักษามะเร็ง ราคาวันนี้ (บาท)</label><input id="cost" type="text" inputmode="decimal" autocomplete="off" value="1,000,000"></div><div class="stepper" data-for="cost" data-step="100000"><button type="button" aria-label="ลด ค่ารักษามะเร็ง ราคาวันนี้ (บาท)">−</button><button type="button" aria-label="เพิ่ม ค่ารักษามะเร็ง ราคาวันนี้ (บาท)">+</button></div></div>
-    <div class="row"><div class="field"><label for="ret">ผลตอบแทน (% ต่อปี ทบต้น)</label><input id="ret" type="text" inputmode="decimal" autocomplete="off" value="7"></div><div class="stepper" data-for="ret" data-step="0.5"><button type="button" aria-label="ลด ผลตอบแทน (% ต่อปี ทบต้น)">−</button><button type="button" aria-label="เพิ่ม ผลตอบแทน (% ต่อปี ทบต้น)">+</button></div></div>
-    <div class="row"><div class="field"><label for="infl">เงินเฟ้อค่ารักษา (% ต่อปี)</label><input id="infl" type="text" inputmode="decimal" autocomplete="off" value="6"></div><div class="stepper" data-for="infl" data-step="0.5"><button type="button" aria-label="ลด เงินเฟ้อค่ารักษา (% ต่อปี)">−</button><button type="button" aria-label="เพิ่ม เงินเฟ้อค่ารักษา (% ต่อปี)">+</button></div></div>
-    <div class="row"><div class="field"><label for="stop">หยุดออมตอนอายุ</label><input id="stop" type="text" inputmode="decimal" autocomplete="off" value="100"></div><div class="stepper" data-for="stop" data-step="1" data-max="100"><button type="button" aria-label="ลด หยุดออมตอนอายุ">−</button><button type="button" aria-label="เพิ่ม หยุดออมตอนอายุ">+</button></div></div>
+    <div class="row"><div class="field"><label for="age0">อายุตอนนี้ (ปี)</label><input id="age0" type="text" inputmode="decimal" autocomplete="off" value="30"></div><div class="stepper" data-for="age0" data-step="1" data-max="100"><button type="button" aria-label="ลด อายุตอนนี้ (ปี)">–</button><button type="button" aria-label="เพิ่ม อายุตอนนี้ (ปี)">+</button></div></div>
+    <div class="row"><div class="field"><label for="pmt">เงินออมต่อเดือน (บาท)</label><input id="pmt" type="text" inputmode="decimal" autocomplete="off" value="4,000"></div><div class="stepper" data-for="pmt" data-step="500"><button type="button" aria-label="ลด เงินออมต่อเดือน (บาท)">–</button><button type="button" aria-label="เพิ่ม เงินออมต่อเดือน (บาท)">+</button></div></div>
+    <div class="row"><div class="field"><label for="cost">ค่ารักษามะเร็ง ราคาวันนี้ (บาท)</label><input id="cost" type="text" inputmode="decimal" autocomplete="off" value="1,000,000"></div><div class="stepper" data-for="cost" data-step="100000"><button type="button" aria-label="ลด ค่ารักษามะเร็ง ราคาวันนี้ (บาท)">–</button><button type="button" aria-label="เพิ่ม ค่ารักษามะเร็ง ราคาวันนี้ (บาท)">+</button></div></div>
+    <div class="row"><div class="field"><label for="ret">ผลตอบแทน (% ต่อปี ทบต้น)</label><input id="ret" type="text" inputmode="decimal" autocomplete="off" value="7"></div><div class="stepper" data-for="ret" data-step="0.5"><button type="button" aria-label="ลด ผลตอบแทน (% ต่อปี ทบต้น)">–</button><button type="button" aria-label="เพิ่ม ผลตอบแทน (% ต่อปี ทบต้น)">+</button></div></div>
+    <div class="row"><div class="field"><label for="infl">เงินเฟ้อค่ารักษา (% ต่อปี)</label><input id="infl" type="text" inputmode="decimal" autocomplete="off" value="6"></div><div class="stepper" data-for="infl" data-step="0.5"><button type="button" aria-label="ลด เงินเฟ้อค่ารักษา (% ต่อปี)">–</button><button type="button" aria-label="เพิ่ม เงินเฟ้อค่ารักษา (% ต่อปี)">+</button></div></div>
+    <div class="row"><div class="field"><label for="stop">หยุดออมตอนอายุ</label><input id="stop" type="text" inputmode="decimal" autocomplete="off" value="100"></div><div class="stepper" data-for="stop" data-step="1" data-max="100"><button type="button" aria-label="ลด หยุดออมตอนอายุ">–</button><button type="button" aria-label="เพิ่ม หยุดออมตอนอายุ">+</button></div></div>
   </div>
-  <p class="note">แก้ตัวเลขในช่องด้านบนได้ ผลด้านล่างจะคำนวณใหม่ทันที</p>
+  <p class="note">แตะในกรอบเพื่อพิมพ์ตัวเลข หรือกด – / + เพื่อปรับ ผลด้านล่างจะคำนวณใหม่ทันที</p>
 
   <h2>คำตอบ : อายุที่ป่วยได้ (ปี)</h2>
   <p class="muted">นับเป็นปีเต็ม ถ้าเงินพอตอน 59 ปี 11 เดือน จะนับว่าป่วยได้ตั้งแต่อายุ 60 ปี</p>
